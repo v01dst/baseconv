@@ -12,6 +12,7 @@ convert("ff", 16, 2)       # "11111111"
 convert("-1010.1", 2, 10)  # "-10.5"
 convert("0.1", 10, 2, precision=8)   # "0.00011001"
 convert(str(2**100), 10, 16)         # arbitrary precision
+convert("0xff", 0, 10)                 # from_base=0 auto-detects 0x/0b/0o prefixes
 ```
 
 Invalid digits for the base, bases outside 2–36, and malformed numbers raise

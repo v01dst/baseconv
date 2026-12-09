@@ -45,6 +45,12 @@ class TestBaseconv(unittest.TestCase):
         with self.assertRaises(ValueError):
             convert("1.5", 10, 2, precision=-1)
 
+    def test_auto_detect_base(self):
+        self.assertEqual(convert("0xff", 0, 10), "255")
+        self.assertEqual(convert("0b101", 0, 16), "5")
+        self.assertEqual(convert("-0x10", 0, 10), "-16")
+        self.assertEqual(convert("42", 0, 10), "42")
+
     def test_cli(self):
         out = io.StringIO()
         with redirect_stdout(out):

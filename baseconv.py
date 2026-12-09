@@ -8,7 +8,7 @@ import argparse
 import sys
 from fractions import Fraction
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 __all__ = ["convert", "main", "__version__"]
 
 _DIGITS = "0123456789abcdefghijklmnopqrstuvwxyz"
@@ -85,13 +85,29 @@ def _format(value, base, precision):
     return sign + text
 
 
+def _detect_base(value):
+    """Resolve base 0 from a 0x/0b/0o prefix (decimal when there is none)."""
+    text = str(value).strip()
+    sign = ""
+    body = text
+    if text[:1] in "+-":
+        sign, body = text[0], text[1:]
+    low = body.lower()
+    for prefix, base in (("0x", 16), ("0b", 2), ("0o", 8)):
+        if low.startswith(prefix):
+            return sign + body[len(prefix):], base
+    return value, 10
+
+
 def convert(value, from_base, to_base, precision=32):
     """Convert `value` (str or int) from `from_base` to `to_base`.
 
     `precision` caps fractional digits in the output (trailing zeros trimmed).
     """
-    _check_base(from_base)
     _check_base(to_base)
+    if from_base == 0:
+        value, from_base = _detect_base(value)
+    _check_base(from_base)
     if precision < 0:
         raise ValueError("precision must be >= 0")
     return _format(_parse(value, from_base), to_base, precision)
